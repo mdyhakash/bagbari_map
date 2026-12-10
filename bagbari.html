@@ -380,6 +380,23 @@
         border-radius: 6px;
         opacity: 0.85;
       }
+      #clock {
+        position: fixed;
+        z-index: 2;
+        left: 50%;
+        bottom: 6px;
+        transform: translateX(-50%);
+        background: var(--bg);
+        border: 1.5px solid var(--line);
+        border-radius: 999px;
+        padding: 3px 12px;
+        font-size: 12px;
+        font-weight: 600;
+        color: var(--ink);
+        white-space: nowrap;
+        pointer-events: none;
+        box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
+      }
       @media (prefers-reduced-motion: reduce) {
         *,
         *::after {
@@ -460,7 +477,7 @@
       </button>
     </div>
     <div id="panel">
-      <div id="tabs">
+      <!-- <div id="tabs">
         <button data-p="marks" class="on">Landmarks</button
         ><button data-p="mine">আমার নাম</button
         ><button id="close" style="flex: 0 0 40px" aria-label="বন্ধ করুন">
@@ -468,9 +485,9 @@
             <path d="M6 6l12 12M18 6L6 18" />
           </svg>
         </button>
-      </div>
+      </div> -->
       <div class="page show" id="marks"></div>
-      <div class="page" id="mine">
+      <!-- <div class="page" id="mine">
         <form id="form">
           <input
             id="nm"
@@ -482,7 +499,7 @@
           নাম লিখে “বসান” চাপুন, তারপর ম্যাপে জায়গাটিতে ট্যাপ করুন।
         </div>
         <div id="list"></div>
-      </div>
+      </div> -->
     </div>
     <div id="nav">
       <button data-a="in" aria-label="জুম ইন">
@@ -516,7 +533,8 @@
       </button>
     </div>
     <div id="help"></div>
-    <div id="cr">Map data © OpenStreetMap contributors</div>
+    <div id="clock"></div>
+
     <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
     <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js"></script>
     <script>
@@ -35626,38 +35644,168 @@
       const boatArr = new Float32Array(boats.length * 3),
         boatLamps = lights(boatArr, 0xffb04a, 13, 0.95);
       let night = false,
-        mix = 0;
-      const fades = [
-        [scene.background, SKY, 0x111830],
-        [scene.fog.color, SKY, 0x111830],
-        [hemi.color, 0xffffff, 0x8fa0d8],
-        [hemi.groundColor, 0xb7a98a, 0x232338],
-        [sun.color, 0xfff2dc, 0x9db4ff],
-        [ground.material.color, 0xffffff, 0x4c5780],
-        [apron.material.color, 0xe0d9bf, 0x434a64],
-        [winMat[0].color, 0x4d5250, 0xffd476],
-        [winMat[1].color, 0x4d5250, 0x1a2136],
-        [holyMat.emissive, 0x000000, 0x4a3a1c],
-      ].map(([c, a, b]) => [c, new T.Color(a), new T.Color(b)]);
+        mix = 0,
+        manualMode = false;
+      const PHASES = {
+        sokal: {
+          label: "সকাল",
+          night: false,
+          glow: 0,
+          hemiI: 0.75,
+          sunI: 0.55,
+          sunPos: [350, 320, 200],
+          sky: 0xdcebf7,
+          hemiC: 0xfff8ef,
+          hemiG: 0xb7b298,
+          sunC: 0xfff0d4,
+          groundC: 0xf7f9fc,
+          apronC: 0xe3dec8,
+          win0: 0x4d5250,
+          win1: 0x4d5250,
+          holyE: 0x000000,
+        },
+        dupur: {
+          label: "দুপুর",
+          night: false,
+          glow: 0,
+          hemiI: 0.82,
+          sunI: 0.65,
+          sunPos: [-150, 600, 150],
+          sky: SKY,
+          hemiC: 0xffffff,
+          hemiG: 0xb7a98a,
+          sunC: 0xfff2dc,
+          groundC: 0xffffff,
+          apronC: 0xe0d9bf,
+          win0: 0x4d5250,
+          win1: 0x4d5250,
+          holyE: 0x000000,
+        },
+        bikal: {
+          label: "বিকাল",
+          night: false,
+          glow: 0.15,
+          hemiI: 0.68,
+          sunI: 0.55,
+          sunPos: [-420, 260, 220],
+          sky: 0xf2d7b6,
+          hemiC: 0xffe6c7,
+          hemiG: 0xa68c6e,
+          sunC: 0xffcf96,
+          groundC: 0xffe9d2,
+          apronC: 0xd6c2a5,
+          win0: 0x6b604e,
+          win1: 0x4d5250,
+          holyE: 0x1a1208,
+        },
+        sondha: {
+          label: "সন্ধ্যা",
+          night: true,
+          glow: 0.7,
+          hemiI: 0.55,
+          sunI: 0.3,
+          sunPos: [-500, 110, 250],
+          sky: 0x3b3556,
+          hemiC: 0xb896c8,
+          hemiG: 0x3a2e42,
+          sunC: 0xff8c5a,
+          groundC: 0x7b6d8f,
+          apronC: 0x5c526e,
+          win0: 0xffd476,
+          win1: 0x262942,
+          holyE: 0x382814,
+        },
+        raat: {
+          label: "রাত",
+          night: true,
+          glow: 1,
+          hemiI: 0.5,
+          sunI: 0.2,
+          sunPos: [-300, 500, 250],
+          sky: 0x111830,
+          hemiC: 0x8fa0d8,
+          hemiG: 0x232338,
+          sunC: 0x9db4ff,
+          groundC: 0x4c5780,
+          apronC: 0x434a64,
+          win0: 0xffd476,
+          win1: 0x1a2136,
+          holyE: 0x4a3a1c,
+        },
+      };
+      for (const k of Object.keys(PHASES)) {
+        const p = PHASES[k];
+        p.colors = [
+          [scene.background, p.sky],
+          [scene.fog.color, p.sky],
+          [hemi.color, p.hemiC],
+          [hemi.groundColor, p.hemiG],
+          [sun.color, p.sunC],
+          [ground.material.color, p.groundC],
+          [apron.material.color, p.apronC],
+          [winMat[0].color, p.win0],
+          [winMat[1].color, p.win1],
+          [holyMat.emissive, p.holyE],
+        ].map(([c, hex]) => [c, new T.Color(hex)]);
+        p.sunVec = new T.Vector3(...p.sunPos);
+      }
+      let activePhase = PHASES.dupur;
       const glows = [lamps, heads, boatLamps].map((p) => [
         p,
         p.material.opacity,
       ]);
-      function paintTime() {
-        for (const [c, a, b] of fades) c.copy(a).lerp(b, mix);
-        hemi.intensity = 0.78 - 0.28 * mix;
-        sun.intensity = 0.5 - 0.3 * mix;
-        for (const [p, o] of glows) {
-          p.visible = mix > 0.01;
-          p.material.opacity = o * mix;
+      function paintPhase(p, alpha) {
+        for (const [c, target] of p.colors) c.lerp(target, alpha);
+        hemi.intensity += (p.hemiI - hemi.intensity) * alpha;
+        sun.intensity += (p.sunI - sun.intensity) * alpha;
+        sun.position.lerp(p.sunVec, alpha);
+        mix += (p.glow - mix) * alpha;
+        for (const [pt, o] of glows) {
+          pt.visible = mix > 0.01;
+          pt.material.opacity = o * mix;
         }
       }
-      function setNight(v) {
+      function getPhaseByHour(h) {
+        if (h >= 5 && h < 12) return PHASES.sokal;
+        if (h >= 12 && h < 16) return PHASES.dupur;
+        if (h >= 16 && h < 18) return PHASES.bikal;
+        if (h >= 18 && h < 20) return PHASES.sondha;
+        return PHASES.raat;
+      }
+      function updateClock() {
+        const now = new Date();
+        const timeStr = now.toLocaleTimeString("en-US", {
+          hour: "2-digit",
+          minute: "2-digit",
+          second: "2-digit",
+          hour12: true,
+        });
+        const autoPhase = getPhaseByHour(now.getHours());
+        if (!manualMode && activePhase !== autoPhase) {
+          activePhase = autoPhase;
+          setNight(activePhase.night, true);
+        }
+        const label = manualMode
+          ? night
+            ? "রাত (ম্যানুয়াল)"
+            : "দিন (ম্যানুয়াল)"
+          : activePhase.label;
+        $("clock").textContent = `${timeStr} · ${label}`;
+      }
+      function setNight(v, fromClock = false) {
+        if (!fromClock) {
+          manualMode = true;
+          activePhase = v ? PHASES.raat : PHASES.dupur;
+        }
         night = v;
         document.body.classList.toggle("night", v);
         face("mode", v ? "sun" : "moon", v ? "দিন" : "রাত");
+        if (!fromClock) updateClock();
       }
       $("mode").onclick = () => setNight(!night);
+      updateClock();
+      paintPhase(activePhase, 1);
+      setInterval(updateClock, 1000);
 
       /* ---------- animation ---------- */
       /* move the camera along an arc: eased for fly-to, damped for wheel and buttons */
@@ -35724,13 +35872,7 @@
         const real = Math.min(clock.getDelta(), 0.05),
           dt = still ? 0 : real;
         t += dt;
-        const want = night ? 1 : 0;
-        if (mix !== want) {
-          mix = still
-            ? want
-            : Math.max(0, Math.min(1, mix + ((want ? 1 : -1) * real) / 1.1));
-          paintTime();
-        }
+        paintPhase(activePhase, still ? 1 : Math.min(1, real * 2.5));
         near.clear();
         for (const a of agents)
           if (!a.roam && a.grow > 0 && !(night && a.rest)) {
