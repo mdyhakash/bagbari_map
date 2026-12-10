@@ -1,0 +1,116 @@
+<!doctype html>
+<html lang="bn">
+  <head>
+    <meta charset="utf-8" />
+    <meta
+      name="viewport"
+      content="width=device-width,initial-scale=1,viewport-fit=cover"
+    />
+    <title>আমার এলাকা: বাগবাড়ি, গাবতলী</title>
+    <meta
+      name="claude:search"
+      content="A 3D ink-style miniature of the Bagbari and Gabtoli area beside the Turag river, with Khalek City, an eco park and the Gabtoli cattle market. Rotate, zoom, tap mosques, temples and places, and add your own names. Buses, CNGs, motorbikes, rickshaws, walking people, boats and cargo vessels move around."
+    />
+    <link rel="stylesheet" href="css/style.css" />
+  </head>
+  <body>
+    <div id="head">
+      <h1>বাগবাড়ি, গাবতলী</h1>
+      <button id="explore" aria-expanded="false">
+        <svg viewBox="0 0 24 24" aria-hidden="true">
+          <circle cx="12" cy="12" r="9" />
+          <path d="M15.5 8.500l-2 5-5 2 2-5z" />
+        </svg>
+        <span>Explore City</span>
+      </button>
+    </div>
+
+    <div id="modes">
+      <button id="dim">
+        <svg viewBox="0 0 24 24" aria-hidden="true">
+          <path d="M3 6l6-2 6 2 6-2v14l-6 2-6-2-6 2zM9 4v14M15 6v14" />
+        </svg>
+        <span>2D</span>
+      </button>
+      <button id="mode">
+        <svg viewBox="0 0 24 24" aria-hidden="true">
+          <path
+            d="M20 14.5A8.500 8.500 0 0 1 9.500 4a8.500 8.500 0 1 0 10.500 10.500z"
+          />
+        </svg>
+        <span>রাত</span>
+      </button>
+      <button id="tog">
+        <svg viewBox="0 0 24 24" aria-hidden="true">
+          <path d="M3 12V4h8l10 10-8 8z" />
+          <circle cx="7.500" cy="8.500" r="1.300" />
+        </svg>
+        <span>নাম লুকান</span>
+      </button>
+    </div>
+
+    <div id="panel">
+      <div class="page show" id="marks"></div>
+    </div>
+
+    <div id="nav">
+      <button data-a="in" aria-label="জুম ইন">
+        <svg viewBox="0 0 24 24" aria-hidden="true">
+          <path d="M12 5v14M5 12h14" />
+        </svg>
+      </button>
+      <button data-a="out" aria-label="জুম আউট">
+        <svg viewBox="0 0 24 24" aria-hidden="true">
+          <path d="M5 12h14" />
+        </svg>
+      </button>
+      <button data-a="left" aria-label="বামে ঘোরান">
+        <svg viewBox="0 0 24 24" aria-hidden="true">
+          <path d="M4 4v6h6M4.500 10a8 8 0 1 1 .5 6" />
+        </svg>
+      </button>
+      <button data-a="right" aria-label="ডানে ঘোরান">
+        <svg viewBox="0 0 24 24" aria-hidden="true">
+          <path d="M20 4v6h-6M19.500 10a8 8 0 1 0-.5 6" />
+        </svg>
+      </button>
+      <button data-a="up" aria-label="উপর থেকে দেখুন">
+        <svg viewBox="0 0 24 24" aria-hidden="true">
+          <path d="M5 4h14M12 20V8M7 13l5-5 5 5" />
+        </svg>
+      </button>
+      <button data-a="down" aria-label="কাত করে দেখুন">
+        <svg viewBox="0 0 24 24" aria-hidden="true">
+          <path d="M5 20h14M12 4v12M7 11l5 5 5-5" />
+        </svg>
+      </button>
+      <button data-a="home" class="wide">
+        <svg viewBox="0 0 24 24" aria-hidden="true">
+          <path d="M3 11l9-8 9 8M5 10v11h14V10M10 21v-6h4v6" />
+        </svg>
+        <span>শুরুতে</span>
+      </button>
+    </div>
+
+    <div id="help"></div>
+    <div id="clock" title="অটো সময়ে ফিরতে ক্লিক করুন"></div>
+
+    <!-- Three.js Libraries -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js"></script>
+
+    <!-- Map Data Chunks -->
+    <script src="js/data-buildings.js"></script>
+    <script src="js/data-roads.js"></script>
+    <script src="js/data-zones.js"></script>
+
+    <!-- Map Engine & UI Chunks -->
+    <script src="js/scene.js"></script>
+    <script src="js/structures.js"></script>
+    <script src="js/environment.js"></script>
+    <script src="js/traffic.js"></script>
+    <script src="js/ui.js"></script>
+    <script src="js/time.js"></script>
+    <script src="js/animate.js"></script>
+  </body>
+</html>
