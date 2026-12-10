@@ -665,3 +665,384 @@
       }
       moor(8, sg, 23, 8, 0.8);
       moor(46, ng, 8.5, 5, 0.9);
+
+      /* ---------- Premium Hero Duo: আকাশ ও সজীব (Akash & Sojib) ---------- */
+      const heroMat = new T.MeshLambertMaterial({
+        vertexColors: true,
+        side: T.DoubleSide,
+        emissive: 0x221c10,
+      });
+
+      function buildPremiumHero(cfg) {
+        const root = new T.Group();
+        /* Torso: high-contrast varsity/streetwear jacket + inner tee + gold collar/hem */
+        const tb = Bag();
+        tb.add(cy(0.41, 0.49, 1.52, 14), cfg.jacket, 0, 2.2, 0)
+          .add(bx(0.34, 1.42, 0.5), cfg.tee, 0, 2.21, 0.21)
+          .add(cy(0.43, 0.43, 0.22, 14), cfg.trim, 0, 2.88, -0.02)
+          .add(cy(0.47, 0.5, 0.18, 14), cfg.trim, 0, 1.48, 0);
+        /* crisp jacket lapels */
+        for (const s of [-1, 1])
+          tb.add(bx(0.14, 1.25, 0.08), cfg.trim, s * 0.2, 2.25, 0.44, 0, 0, -s * 0.08);
+        if (cfg.sling) {
+          /* stylish crossbody sling strap & pouch */
+          tb.add(bx(0.15, 1.48, 0.58), 0xfbbf24, 0, 2.2, 0.03, 0, 0, 0.52)
+            .add(bx(0.46, 0.54, 0.28), 0x78350f, -0.36, 1.72, -0.34);
+        }
+        const torsoMesh = new T.Mesh(tb.geo(), heroMat);
+        root.add(torsoMesh);
+
+        /* Articulated Head: sculpted face, styled modern hair, dark sunglasses */
+        const head = new T.Group();
+        head.position.set(0, 3.22, 0);
+        const hb = Bag();
+        hb.add(cy(0.16, 0.18, 0.34, 10), cfg.skin, 0, -0.18, 0)
+          .add(sp(0.4, 14), cfg.skin, 0, 0.13, 0)
+          /* sculpted modern quiff / layered hair */
+          .add(sp(0.42, 14), cfg.hair, 0, 0.24, -0.06)
+          .add(bx(0.6, 0.22, 0.48), cfg.hair, 0, 0.46, 0.07, 0, -0.18, cfg.hairTilt)
+          /* sleek dark aviator sunglasses with gold bridge */
+          .add(bx(0.26, 0.13, 0.09), 0x090d16, -0.16, 0.15, 0.38)
+          .add(bx(0.26, 0.13, 0.09), 0x090d16, 0.16, 0.15, 0.38)
+          .add(bx(0.66, 0.045, 0.1), 0xfbbf24, 0, 0.18, 0.37);
+        head.add(new T.Mesh(hb.geo(), heroMat));
+        root.add(head);
+
+        /* Articulated Arms (contrasting varsity sleeves) + Watch + Tea Cup */
+        const makeArm = (side) => {
+          const arm = new T.Group();
+          arm.position.set(side * 0.56, 2.8, 0);
+          const ab = Bag();
+          ab.add(sp(0.18, 10), cfg.sleeve, 0, -0.04, 0)
+            .add(cy(0.145, 0.12, 1.06, 10), cfg.sleeve, 0, -0.56, 0)
+            .add(cy(0.125, 0.125, 0.11, 10), cfg.trim, 0, -1.05, 0)
+            .add(sp(0.12, 8), cfg.skin, 0, -1.18, 0);
+          if (side === -1) {
+            ab.add(cy(0.135, 0.135, 0.1, 10), 0xf59e0b, 0, -0.98, 0);
+          }
+          arm.add(new T.Mesh(ab.geo(), heroMat));
+          let cup = null;
+          if (side === 1) {
+            const cb = Bag();
+            cb.add(cy(0.14, 0.1, 0.3, 10), 0xfef3c7, 0, -1.18, 0.22)
+              .add(cy(0.12, 0.12, 0.06, 10), 0xb45309, 0, -1.04, 0.22);
+            cup = new T.Mesh(cb.geo(), heroMat);
+            cup.visible = false;
+            arm.add(cup);
+          }
+          root.add(arm);
+          return { arm, cup };
+        };
+        const leftArm = makeArm(-1),
+          rightArm = makeArm(1);
+
+        /* Articulated Legs + Tailored Pants + Crisp White-Sole Sneakers */
+        const makeLeg = (side) => {
+          const leg = new T.Group();
+          leg.position.set(side * 0.22, 1.44, 0);
+          const lb = Bag();
+          lb.add(cy(0.185, 0.145, 1.24, 10), cfg.pant, 0, -0.64, 0)
+            .add(bx(0.29, 0.22, 0.52), cfg.shoe, 0, -1.31, 0.09)
+            .add(bx(0.31, 0.09, 0.54), 0xffffff, 0, -1.41, 0.09);
+          leg.add(new T.Mesh(lb.geo(), heroMat));
+          root.add(leg);
+          return leg;
+        };
+        const leftLeg = makeLeg(-1),
+          rightLeg = makeLeg(1);
+
+        /* Hero scale so both 3D characters are unmistakably visible & detailed */
+        root.scale.setScalar(1.62);
+
+        return {
+          root,
+          head,
+          lArm: leftArm.arm,
+          rArm: rightArm.arm,
+          cup: rightArm.cup,
+          lLeg: leftLeg,
+          rLeg: rightLeg,
+        };
+      }
+
+      const fullNet = network(() => true, false);
+      const duoGrp = new T.Group();
+      const akashRig = buildPremiumHero({
+        jacket: 0x1d4ed8,
+        sleeve: 0xf8fafc,
+        tee: 0xffffff,
+        trim: 0xfbbf24,
+        pant: 0x1e293b,
+        shoe: 0x2563eb,
+        skin: 0xd0946a,
+        hair: 0x171210,
+        hairTilt: 0.12,
+        sling: false,
+      });
+      const sojibRig = buildPremiumHero({
+        jacket: 0xdc2626,
+        sleeve: 0xfef3c7,
+        tee: 0x111827,
+        trim: 0xf59e0b,
+        pant: 0x1f2937,
+        shoe: 0xb91c1c,
+        skin: 0xc68a60,
+        hair: 0x1c1613,
+        hairTilt: -0.1,
+        sling: true,
+      });
+      akashRig.root.position.set(-1.15, 0, 0);
+      sojibRig.root.position.set(1.15, 0, 0);
+      duoGrp.add(akashRig.root, sojibRig.root);
+
+      /* Premium Golden Ground Halo Ring, Spotlight & Floating Gem Beacon */
+      const auraRing = new T.Mesh(
+        new T.RingGeometry(2.15, 2.55, 36),
+        new T.MeshBasicMaterial({
+          color: 0xfbbf24,
+          side: T.DoubleSide,
+          transparent: true,
+          opacity: 0.9,
+        }),
+      );
+      auraRing.rotation.x = -PI / 2;
+      auraRing.position.y = 0.1;
+      const auraDisc = new T.Mesh(
+        new T.CircleGeometry(2.15, 32),
+        new T.MeshBasicMaterial({
+          color: 0xf59e0b,
+          transparent: true,
+          opacity: 0.24,
+          depthWrite: false,
+        }),
+      );
+      auraDisc.rotation.x = -PI / 2;
+      auraDisc.position.y = 0.08;
+      const beaconGem = new T.Mesh(
+        new T.OctahedronGeometry(0.45, 0),
+        new T.MeshBasicMaterial({ color: 0xfde047 }),
+      );
+      beaconGem.position.y = 7.3;
+      const duoLight = new T.PointLight(0xfff4d2, 0.85, 22);
+      duoLight.position.set(0, 7.0, 1.5);
+      /* invisible hit cylinder so clicking directly on Akash & Sojib in 3D works too */
+      const duoHit = new T.Mesh(
+        cy(2.8, 2.8, 7.2, 10),
+        new T.MeshBasicMaterial({ visible: false }),
+      );
+      duoHit.position.y = 3.6;
+      duoGrp.add(auraRing, auraDisc, beaconGem, duoLight, duoHit);
+      scene.add(duoGrp);
+
+      /* Smart BFS road-tour planner across the entire map */
+      function nearestNetEdge(x, z) {
+        let best = fullNet.starts[0],
+          bestD = 1e9,
+          bestProg = 0;
+        for (const e of fullNet.starts) {
+          const A = fullNet.pos[e.a],
+            B = fullNet.pos[e.b],
+            dx = B[0] - A[0],
+            dz = B[1] - A[1],
+            l2 = dx * dx + dz * dz || 1,
+            t = Math.max(0, Math.min(1, ((x - A[0]) * dx + (z - A[1]) * dz) / l2)),
+            d = Math.hypot(A[0] + dx * t - x, A[1] + dz * t - z);
+          if (d < bestD) {
+            bestD = d;
+            best = e;
+            bestProg = t * e.len;
+          }
+        }
+        return { e: best, d: bestProg };
+      }
+      function planDuoRoute(fromNode) {
+        /* pick a scenic distant node across the focus area so they tour the whole map */
+        const origin = fullNet.pos[fromNode] || [0, 0];
+        let goalId = null;
+        for (let tries = 0; tries < 25; tries++) {
+          const cand = pick(fullNet.starts).b,
+            P = fullNet.pos[cand];
+          if (P && Math.hypot(P[0] - origin[0], P[1] - origin[1]) > 180) {
+            goalId = cand;
+            break;
+          }
+        }
+        if (!goalId) return [];
+        const prev = new Map([[fromNode, null]]),
+          q = [fromNode];
+        for (let qi = 0; qi < q.length && qi < 2200; qi++) {
+          const u = q[qi];
+          if (u === goalId) break;
+          for (const ed of fullNet.adj[u] || []) {
+            const p = fullNet.pos[ed.b];
+            if (!prev.has(ed.b) && p && inFocus(p[0], p[1])) {
+              prev.set(ed.b, ed);
+              q.push(ed.b);
+            }
+          }
+        }
+        if (!prev.has(goalId)) return [];
+        const route = [];
+        for (let cur = goalId; cur && cur !== fromNode; ) {
+          const ed = prev.get(cur);
+          if (!ed) break;
+          route.push(ed);
+          cur = ed.a;
+        }
+        route.reverse();
+        return route;
+      }
+
+      /* Fixed hangout coordinates:
+       * 6:00 PM - 7:00 PM (18..19): Lyceum Coaching open front street [-45.0, -73.6] (camTheta faces front!)
+       * 10:00 PM - 11:00 PM (22..23): In front of Saidul Bitish Tea Stall [-252.2, -15.0]
+       */
+      const DUO_SPOTS = {
+        coaching: {
+          x: -45.0,
+          z: -73.6,
+          h: 2.91,
+          camTheta: 2.75,
+        },
+        tong: {
+          x: -252.2,
+          z: -15.0,
+          h: 0.17,
+          camTheta: 0.17,
+        },
+      };
+      const initSnap = nearestNetEdge(-115, 10);
+      const duo = {
+        grp: duoGrp,
+        hit: duoHit,
+        x: -45.0,
+        y: 0,
+        z: -73.6,
+        h: 0,
+        e: initSnap.e,
+        d: initSnap.d,
+        route: [],
+        v: 4.4,
+        mode: "roam",
+        camTheta: null,
+      };
+
+      function updateDuo(dt, timeSec, hour) {
+        const wantMode =
+          hour >= 18 && hour < 19
+            ? "coaching"
+            : hour >= 22 && hour < 23
+              ? "tong"
+              : "roam";
+
+        if (wantMode !== duo.mode) {
+          if (wantMode === "roam") {
+            const snap = nearestNetEdge(duo.x, duo.z);
+            duo.e = snap.e;
+            duo.d = snap.d;
+            duo.route = planDuoRoute(duo.e.b);
+          }
+          duo.mode = wantMode;
+        }
+
+        const prevX = duo.x,
+          prevZ = duo.z;
+
+        if (duo.mode === "coaching" || duo.mode === "tong") {
+          const sp0 = DUO_SPOTS[duo.mode],
+            swayX = Math.sin(timeSec * 0.7) * 0.25,
+            swayZ = Math.cos(timeSec * 0.55) * 0.18;
+          duo.x = sp0.x + swayX;
+          duo.z = sp0.z + swayZ;
+          duo.y = 0;
+          duo.h = sp0.h;
+          duo.camTheta = sp0.camTheta;
+
+          /* Hangout / Adda pose: turned toward each other, chatting (and sipping cha at tong!) */
+          const isTong = duo.mode === "tong";
+          akashRig.cup.visible = isTong;
+          sojibRig.cup.visible = isTong;
+          akashRig.root.rotation.y = 0.52;
+          sojibRig.root.rotation.y = -0.52;
+          akashRig.root.position.y = 0;
+          sojibRig.root.position.y = 0;
+          for (const [rig, ph] of [
+            [akashRig, 0],
+            [sojibRig, 2.2],
+          ]) {
+            rig.lLeg.rotation.x = 0;
+            rig.rLeg.rotation.x = 0;
+            rig.lArm.rotation.x = Math.sin(timeSec * 2.4 + ph) * 0.22 - 0.15;
+            if (isTong) {
+              /* periodically lifting tea cup for a sip during adda */
+              const sip = Math.max(0, Math.sin(timeSec * 1.1 + ph));
+              rig.rArm.rotation.x = -0.75 - sip * 0.65;
+            } else {
+              rig.rArm.rotation.x = Math.cos(timeSec * 2.8 + ph) * 0.32 - 0.28;
+            }
+            rig.head.rotation.y = Math.sin(timeSec * 1.6 + ph) * 0.22;
+          }
+        } else {
+          /* Roaming together across the whole map */
+          duo.camTheta = null;
+          akashRig.cup.visible = false;
+          sojibRig.cup.visible = false;
+          akashRig.root.rotation.y = 0;
+          sojibRig.root.rotation.y = 0;
+
+          let dist = duo.d + duo.v * dt;
+          while (dist >= duo.e.len) {
+            dist -= duo.e.len;
+            if (!duo.route.length) duo.route = planDuoRoute(duo.e.b);
+            let nextE = duo.route.shift();
+            if (!nextE || nextE.a !== duo.e.b) {
+              const opts = (fullNet.adj[duo.e.b] || []).filter(
+                (ed) => ed.b !== duo.e.a && inFocus(fullNet.pos[ed.b][0], fullNet.pos[ed.b][1]),
+              );
+              nextE = opts.length ? pick(opts) : (fullNet.adj[duo.e.b] || [duo.e])[0];
+              duo.route = [];
+            }
+            duo.e = nextE;
+          }
+          duo.d = Math.min(dist, duo.e.len);
+
+          const A = fullNet.pos[duo.e.a],
+            B = fullNet.pos[duo.e.b],
+            k = duo.d / (duo.e.len || 1),
+            ux = (B[0] - A[0]) / (duo.e.len || 1),
+            uz = (B[1] - A[1]) / (duo.e.len || 1),
+            sideOff = duo.e.w > 8 ? duo.e.w / 2 + 1.0 : duo.e.w * 0.34;
+          duo.x = A[0] + (B[0] - A[0]) * k + uz * sideOff;
+          duo.z = A[1] + (B[1] - A[1]) * k - ux * sideOff;
+          duo.y = (hgt[duo.e.a] || 0) + ((hgt[duo.e.b] || 0) - (hgt[duo.e.a] || 0)) * k;
+          const targetH = Math.atan2(ux, uz),
+            dh = Math.atan2(Math.sin(targetH - duo.h), Math.cos(targetH - duo.h));
+          duo.h += dh * Math.min(1, dt * 8 + 0.05);
+
+          /* Smooth articulated walking gait for Akash & Sojib */
+          for (const [rig, ph] of [
+            [akashRig, 0],
+            [sojibRig, 0.9],
+          ]) {
+            const sw = Math.sin(timeSec * 7.5 + ph);
+            rig.lLeg.rotation.x = sw * 0.55;
+            rig.rLeg.rotation.x = -sw * 0.55;
+            rig.lArm.rotation.x = -sw * 0.45;
+            rig.rArm.rotation.x = sw * 0.45;
+            rig.root.position.y = Math.abs(sw) * 0.12;
+            rig.head.rotation.y = Math.sin(timeSec * 1.4 + ph) * 0.14;
+          }
+        }
+
+        duoGrp.position.set(duo.x, duo.y, duo.z);
+        duoGrp.rotation.y = duo.h;
+
+        /* Animate golden aura & floating gem beacon */
+        const pulse = 1 + Math.sin(timeSec * 3.2) * 0.09;
+        auraRing.scale.setScalar(pulse);
+        auraRing.material.opacity = 0.65 + Math.sin(timeSec * 3.2) * 0.2;
+        beaconGem.position.y = 7.2 + Math.sin(timeSec * 2.8) * 0.28;
+        beaconGem.rotation.y = timeSec * 1.8;
+
+        return [duo.x - prevX, duo.z - prevZ];
+      }

@@ -337,6 +337,201 @@
           raised.push({ a, b, ha, hb, w });
         }
       }
+      /* ---------- realistic sculpted Gorur Haat cattle & goats ---------- */
+      function mCow(coat, spot = 0, bull = false) {
+        const b = Bag(),
+          dark = new T.Color(coat).multiplyScalar(0.72).getHex(),
+          muzzle = coat === 0x26211e ? 0x171412 : 0x4a3b34,
+          hoof = 0x221c18,
+          hornBase = 0xe8dcc4,
+          hornTip = 0x3b322c;
+        const ell = (rx, ry, rz, seg = 12) => {
+          const g = new T.SphereGeometry(1, seg, Math.max(8, seg - 2));
+          g.scale(rx, ry, rz);
+          return g;
+        };
+        /* smooth organic barrel torso via LatheGeometry along Z */
+        const prof = [
+          [0, -1.78],
+          [0.44, -1.68],
+          [0.68, -1.42],
+          [0.79, -0.95],
+          [0.87, -0.25],
+          [0.89, 0.35],
+          [0.84, 0.92],
+          [0.73, 1.34],
+          [0.5, 1.62],
+          [0.24, 1.76],
+          [0, 1.82],
+        ].map((q) => new T.Vector2(q[0], q[1]));
+        const torso = new T.LatheGeometry(prof, 18);
+        torso.rotateX(PI / 2);
+        torso.scale(bull ? 0.88 : 0.82, bull ? 1.06 : 1.0, 1);
+        b.add(torso, coat, 0, 2.2, -0.04, 0, -0.02);
+        /* natural deep belly curve & chest brisket */
+        b.add(ell(bull ? 0.66 : 0.6, 0.42, 1.18, 14), coat, 0, 1.78, 0.08, 0, 0.04);
+        b.add(ell(0.52, 0.48, 0.58, 12), coat, 0, 2.04, 1.32);
+        /* zebu hump (কুঁজ) & hanging dewlap fold (গলকম্বল) */
+        b.add(
+          ell(bull ? 0.42 : 0.3, bull ? 0.56 : 0.34, bull ? 0.64 : 0.48, 14),
+          dark,
+          0,
+          bull ? 3.08 : 2.86,
+          1.05,
+          0,
+          -0.2,
+        );
+        b.add(
+          ell(0.14, bull ? 0.48 : 0.34, 0.76, 12),
+          coat,
+          0,
+          1.96,
+          1.64,
+          0,
+          0.52,
+        );
+        /* optional spotted hide markings */
+        if (spot) {
+          b.add(ell(0.75, 0.62, 0.68, 12), spot, 0.12, 2.34, -0.35, 0.15)
+            .add(ell(0.72, 0.55, 0.58, 12), spot, -0.14, 2.28, 0.48, -0.12)
+            .add(ell(0.58, 0.48, 0.5, 10), spot, 0.08, 2.42, -1.18);
+        }
+        /* tapered muscular neck */
+        const neck = cy(0.34, 0.52, 1.15, 14);
+        neck.scale(0.78, 1, 1.04);
+        b.add(neck, coat, 0, 2.58, 1.72, 0, 0.78);
+        /* festive Gorur Haat garland on prize bulls */
+        if (bull) {
+          b.add(
+            new T.TorusGeometry(0.46, 0.075, 7, 16),
+            spot ? 0xf59e0b : 0xdc2626,
+            0,
+            2.42,
+            1.58,
+            0,
+            0.78,
+          );
+        }
+        /* sculpted head: cranium, nasal bridge, fleshy muzzle, jaw, nostrils, eyes */
+        b.add(ell(0.35, 0.34, 0.44, 12), coat, 0, 2.88, 2.16, 0, 0.12);
+        const snout = cy(0.22, 0.33, 0.68, 12);
+        snout.scale(0.88, 0.82, 1);
+        b.add(snout, coat, 0, 2.69, 2.48, 0, 1.12);
+        b.add(ell(0.24, 0.2, 0.22, 10), muzzle, 0, 2.53, 2.79, 0, 0.15)
+          .add(ell(0.17, 0.12, 0.24, 8), dark, 0, 2.42, 2.64, 0, 0.2);
+        for (const s of [-1, 1]) {
+          /* nostrils & glossy dark eyes */
+          b.add(sp(0.048, 6), 0x120e0c, s * 0.1, 2.56, 2.97)
+            .add(sp(0.068, 8), 0x14100e, s * 0.31, 2.88, 2.32)
+            /* drooping leaf-shaped Zebu ears */
+            .add(
+              ell(0.34, 0.09, 0.16, 10),
+              dark,
+              s * 0.46,
+              2.82,
+              2.06,
+              s * 0.22,
+              0,
+              -s * 0.48,
+            );
+          /* smooth multi-segment tapered curved horns */
+          const hs = bull ? 1.15 : 0.78;
+          b.add(
+            cy(0.058 * hs, 0.082 * hs, 0.28 * hs, 8),
+            hornBase,
+            s * 0.27,
+            3.1,
+            2.11,
+            0,
+            -0.1,
+            -s * 0.95,
+          )
+            .add(
+              cy(0.038 * hs, 0.058 * hs, 0.28 * hs, 8),
+              hornBase,
+              s * (0.27 + 0.17 * hs),
+              3.1 + 0.16 * hs,
+              2.14,
+              0,
+              0.22,
+              -s * 0.35,
+            )
+            .add(
+              cone(0.038 * hs, 0.24 * hs, 8),
+              hornTip,
+              s * (0.27 + 0.19 * hs),
+              3.1 + 0.36 * hs,
+              2.2,
+              0,
+              0.35,
+              s * 0.22,
+            );
+          /* muscular front shoulders + jointed front legs + hooves */
+          b.add(ell(0.3, 0.52, 0.42, 10), coat, s * 0.44, 2.02, 1.08)
+            .add(cy(0.19, 0.125, 0.86, 10), coat, s * 0.42, 1.32, 1.07, 0, 0.04)
+            .add(sp(0.13, 8), dark, s * 0.42, 0.88, 1.09)
+            .add(cy(0.11, 0.092, 0.72, 10), dark, s * 0.42, 0.52, 1.08)
+            .add(cy(0.105, 0.145, 0.2, 10), hoof, s * 0.42, 0.1, 1.1);
+          /* muscular hind thighs/haunches + angled hock joints + hind legs + hooves */
+          b.add(ell(0.33, 0.58, 0.48, 10), coat, s * 0.45, 2.06, -1.16)
+            .add(cy(0.22, 0.13, 0.88, 10), coat, s * 0.43, 1.36, -1.22, 0, -0.18)
+            .add(sp(0.135, 8), dark, s * 0.43, 0.92, -1.3)
+            .add(cy(0.11, 0.092, 0.76, 10), dark, s * 0.43, 0.53, -1.25, 0, 0.1)
+            .add(cy(0.105, 0.145, 0.2, 10), hoof, s * 0.43, 0.1, -1.21);
+        }
+        /* udder hint on cows */
+        if (!bull) b.add(ell(0.22, 0.2, 0.28, 8), 0xd8b4a0, 0, 1.42, -0.82);
+        /* natural draped tail + teardrop hair switch tuft */
+        b.add(cy(0.065, 0.038, 1.32, 7), coat, 0, 2.02, -1.8, 0, -0.09).add(
+          ell(0.1, 0.24, 0.1, 8),
+          0x1f1916,
+          0,
+          1.18,
+          -1.87,
+        );
+        return b.geo();
+      }
+      function mGoat(coat) {
+        const b = Bag(),
+          dark = new T.Color(coat).multiplyScalar(0.7).getHex(),
+          ell = (rx, ry, rz) => {
+            const g = new T.SphereGeometry(1, 10, 8);
+            g.scale(rx, ry, rz);
+            return g;
+          };
+        const prof = [
+          [0, -0.82],
+          [0.28, -0.72],
+          [0.39, -0.35],
+          [0.42, 0.18],
+          [0.36, 0.62],
+          [0.2, 0.8],
+          [0, 0.85],
+        ].map((q) => new T.Vector2(q[0], q[1]));
+        const torso = new T.LatheGeometry(prof, 14);
+        torso.rotateX(PI / 2);
+        torso.scale(0.8, 1.02, 1);
+        b.add(torso, coat, 0, 1.22, 0)
+          .add(cy(0.15, 0.22, 0.62, 10), coat, 0, 1.54, 0.76, 0, 0.55)
+          .add(ell(0.17, 0.17, 0.24), coat, 0, 1.8, 0.98)
+          .add(cy(0.1, 0.15, 0.34, 9), coat, 0, 1.72, 1.18, 0, 1.15)
+          .add(sp(0.09, 6), 0x2b221e, 0, 1.66, 1.34)
+          /* little goat beard & upturned tail */
+          .add(cone(0.05, 0.22, 5), dark, 0, 1.52, 1.2, 0, PI)
+          .add(cone(0.07, 0.28, 6), dark, 0, 1.48, -0.82, 0, -0.45);
+        for (const s of [-1, 1]) {
+          b.add(sp(0.036, 6), 0x120e0c, s * 0.15, 1.82, 1.06)
+            .add(ell(0.2, 0.055, 0.09), dark, s * 0.23, 1.74, 0.94, 0, 0, -s * 0.65)
+            .add(cone(0.038, 0.28, 6), 0x3b322c, s * 0.09, 2.02, 0.9, 0, -0.45, -s * 0.22);
+          for (const lz of [-0.55, 0.55]) {
+            b.add(cy(0.095, 0.065, 0.55, 8), coat, s * 0.2, 0.82, lz)
+              .add(cy(0.06, 0.05, 0.48, 8), dark, s * 0.2, 0.34, lz)
+              .add(cy(0.055, 0.075, 0.12, 8), 0x1f1916, s * 0.2, 0.06, lz);
+          }
+        }
+        return b.geo();
+      }
+      const haatAnimals = [];
       {
         const p = pairs(D.haat),
           xs = p.map((q) => q[0]),
@@ -345,38 +540,97 @@
           c = Math.min(...zs),
           term = pairs(D.terminal),
           spots = [];
-        const loc = (x, z, lx, lz, t) => [
-          x + lx * Math.cos(t) + lz * Math.sin(t),
-          z - lx * Math.sin(t) + lz * Math.cos(t),
-        ];
-        for (let i = 0, k = 0; i < 3000 && k < 100; i++) {
+        const cowGeos = [
+            mCow(0x8c3f20, 0, true), // Red Sahiwal prize bull
+            mCow(0xe8e2d5, 0, true), // White Brahman bull
+            mCow(0x26211e, 0, true), // Jet-black Pabna bull
+            mCow(0xf4f0e8, 0x241f1c, false), // Spotted black & white Holstein cow
+            mCow(0xb87d48, 0, false), // Golden-fawn Deshi cow
+            mCow(0x633722, 0xf0eadc, true), // Mahogany spotted bull
+          ],
+          goatGeos = [
+            mGoat(0x241f1c), // Black Bengal goat
+            mGoat(0x9a6238), // Brown Khasi
+            mGoat(0xeae3d5), // White Deshi goat
+          ],
+          cowBuckets = cowGeos.map(() => []),
+          goatBuckets = goatGeos.map(() => []);
+
+        for (let i = 0, k = 0; i < 3600 && k < 105; i++) {
           const x = a + rnd() * (Math.max(...xs) - a),
             z = c + rnd() * (Math.max(...zs) - c);
-          if (!inside(x, z, p) || inside(x, z, term) || !clearOf(x, z, 3))
+          if (
+            !inside(x, z, p) ||
+            inside(x, z, term) ||
+            !clearOf(x, z, 3) ||
+            spots.some((q) => Math.hypot(q[0] - x, q[1] - z) < 4.3)
+          )
             continue;
           k++;
           spots.push([x, z]);
-          const sc = rnd() < 0.2 ? 1.18 : 1,
-            col = pick([
-              0x8a5a3b, 0xe8e1d2, 0x3f332c, 0xb98a5e, 0xc9c2b0, 0x6b4630,
-            ]),
-            t = rnd() * 7,
-            A = (lx, y, lz, w, h, d, cc = col) => {
-              const [X, Z] = loc(x, z, lx * sc, lz * sc, t);
-              city.add(bx(w * sc, h * sc, d * sc), cc, X, y * sc, Z, t);
-            };
-          A(0, 2.2, 0, 1.5, 1.5, 3.4);
-          A(0, 3.15, 0.8, 0.8, 0.7, 0.9);
-          A(0, 2.8, 2.1, 0.8, 0.85, 1.2);
-          A(0, 2.5, 2.8, 0.6, 0.5, 0.5, 0xd9c4a6);
-          for (const s of [-1, 1]) {
-            A(s * 0.45, 3.45, 2.0, 0.18, 0.7, 0.18, 0xf0e6cf);
-            A(s * 0.62, 3.1, 1.8, 0.5, 0.14, 0.3);
-            for (const z2 of [-1.2, 1.2])
-              A(s * 0.5, 0.75, z2, 0.35, 1.5, 0.35, 0x4a3a2c);
+          const sc = 0.92 + rnd() * 0.26,
+            ry = rnd() * PI * 2;
+          cowBuckets[(rnd() * cowGeos.length) | 0].push({
+            x,
+            z,
+            sc,
+            ry,
+            ph: rnd() * 7,
+          });
+          /* bamboo tethering khuti & hay/earthen bowl near some cattle */
+          if (k % 3 === 0) {
+            const kx = x + Math.sin(ry) * 2.5 * sc,
+              kz = z + Math.cos(ry) * 2.5 * sc;
+            city.add(cy(0.08, 0.1, 2.3, 6), 0x8c6d3f, kx, 1.15, kz);
+            if (k % 6 === 0) {
+              city.add(cy(0.65, 0.45, 0.42, 10), 0x9a4a2a, kx + 0.55, 0.21, kz)
+                .add(dome(0.58), 0xd4ad42, kx + 0.55, 0.38, kz);
+            }
           }
-          A(0, 2.2, -1.85, 0.12, 1.5, 0.12, 0x3f332c);
         }
+        /* scatter 22 realistic goats in smaller clear gaps */
+        for (let i = 0, g = 0; i < 1200 && g < 22; i++) {
+          const x = a + rnd() * (Math.max(...xs) - a),
+            z = c + rnd() * (Math.max(...zs) - c);
+          if (
+            !inside(x, z, p) ||
+            inside(x, z, term) ||
+            !clearOf(x, z, 2.5) ||
+            spots.some((q) => Math.hypot(q[0] - x, q[1] - z) < 2.8)
+          )
+            continue;
+          g++;
+          spots.push([x, z]);
+          goatBuckets[(rnd() * goatGeos.length) | 0].push({
+            x,
+            z,
+            sc: 0.95 + rnd() * 0.2,
+            ry: rnd() * PI * 2,
+            ph: rnd() * 7,
+          });
+        }
+        const mountHerd = (geos, buckets) => {
+          geos.forEach((geo, gi) => {
+            const list = buckets[gi];
+            if (!list.length) return;
+            const im = new T.InstancedMesh(geo, mat, list.length);
+            im.frustumCulled = false;
+            list.forEach((it, idx) => {
+              dm.position.set(it.x, 0, it.z);
+              dm.rotation.set(0, it.ry, 0);
+              dm.scale.setScalar(it.sc);
+              dm.updateMatrix();
+              im.setMatrixAt(idx, dm.matrix);
+              it.im = im;
+              it.idx = idx;
+              haatAnimals.push(it);
+            });
+            scene.add(im);
+          });
+        };
+        mountHerd(cowGeos, cowBuckets);
+        mountHerd(goatGeos, goatBuckets);
+
         for (let i = 0; i < 46 && spots.length; i++) {
           const [x, z] = pick(spots);
           manP(city, x + 1.8 + rnd(), z + 1.5, 1, rnd() * 7, rm(), 1);
@@ -527,13 +781,6 @@
           .add(sp(0.42, 8), 0x9c6b48, 0, 3.7, 0.85)
           .add(bx(0.28, 1.2, 0.28), 0x35506b, -0.3, 1.6, 0.7, 0, -0.4)
           .add(bx(0.28, 1.2, 0.28), 0x35506b, 0.3, 1.6, 0.7, 0, -0.4);
-        return b.geo();
-      }
-      function mPerson() {
-        const b = Bag();
-        b.add(cy(0.34, 0.52, 1.5, 7), 0xffffff, 0, 1.9, 0)
-          .add(sp(0.36, 8), 0xa8744f, 0, 3, 0)
-          .add(sp(0.3, 6), 0x2a211c, 0, 3.18, -0.06);
         return b.geo();
       }
       function hull(len, w, h, c) {

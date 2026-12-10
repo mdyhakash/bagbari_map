@@ -29,6 +29,8 @@
           '<path d="M2 9l10-5 10 5-10 5zM6 11v5c3 3 9 3 12 0v-5M22 9v6"/>',
         building:
           '<path d="M4 21V4h10v17M14 9h6v12M2 21h20M7 8h1M10 8h1M7 12h1M10 12h1M7 16h1M10 16h1M17 13h1M17 17h1"/>',
+        users:
+          '<circle cx="9" cy="8" r="3.2"/><circle cx="16.5" cy="9" r="2.7"/><path d="M3 20c0-3.3 2.7-6 6-6s6 2.7 6 6M14.5 20c.3-2.6 2.2-4.6 4.8-4.6 1.1 0 2 .3 2.7.9"/>',
         chev: '<path d="M6 9l6 6 6-6"/>',
       };
       const icon = (n) =>
@@ -42,7 +44,8 @@
       let goal = null,
         hide = false,
         active = null,
-        flat = false;
+        flat = false,
+        followDuo = false;
       function glide(t, off, dur) {
         const from = { t: ctl.target.clone(), p: cam.position.clone() },
           d = from.t.distanceTo(t);
@@ -64,6 +67,7 @@
         }
       }
       for (const [k, ic, t, tint] of [
+        ["friends", "users", "আকাশ ও সজীব", "#d97706"],
         ["mosque", "mosque", "মসজিদ", "#2e8b57"],
         ["temple", "temple", "মন্দির", "#d9622b"],
         ["khalek", "building", "খালেক সিটি", "#3a2b8a"],
@@ -94,7 +98,7 @@
           }, 340);
         };
       }
-      openGroup("mosque");
+      openGroup("friends");
       function mkLabel(name, x, z, y, own) {
         const b = document.createElement("div");
         b.className = own ? "l own" : "l";
@@ -129,36 +133,59 @@
         g.count.textContent = ++g.n;
       }
       function fly(o) {
+        const isDuo = o && o.vip;
+        followDuo = !!isDuo;
         const s = new T.Spherical().setFromVector3(
             cam.position.clone().sub(ctl.target),
           ),
-          t = new T.Vector3(o.v.x, 6, o.v.z);
-        glide(t, offs(150, flat ? 0.001 : 1.0, flat ? 0 : s.theta));
+          t = new T.Vector3(o.v.x, isDuo ? 3.5 : 6, o.v.z),
+          th =
+            isDuo && typeof duo !== "undefined" && duo.camTheta !== null
+              ? duo.camTheta
+              : s.theta;
+        glide(
+          t,
+          offs(isDuo ? 46 : 150, flat ? 0.001 : isDuo ? 1.05 : 1.0, flat ? 0 : th),
+        );
         if (active) {
           active.b.classList.remove("on");
-          active.j.classList.remove("on");
+          if (active.j) active.j.classList.remove("on");
         }
         active = o;
         o.b.classList.add("on");
         labels.forEach((l) => l !== o && l.b.classList.remove("open"));
-        o.j.classList.add("on");
+        if (o.j) o.j.classList.add("on");
       }
-      D.w.forEach((o) =>
-        label(
-          info(o)[0],
-          o.c[0],
-          o.c[1],
-          o.s * (o.t === "mosque" ? 1.35 : 1.1) + 9,
-          o.t,
-        ),
-      );
+
+      /* Live clickable landmark for Akash & Sojib */
+      const duoLabel = mkLabel("আকাশ ও সজীব", duo.x, duo.z, 8.6, false);
+      duoLabel.vip = true;
+      duoLabel.b.classList.add("vip");
+      labels.unshift(duoLabel);
+      {
+        const fg = groupsUI.friends;
+        const r = row(duoLabel, "আকাশ ও সজীব", fg.inner);
+        r.style.setProperty("--i", fg.n);
+        fg.count.textContent = ++fg.n;
+      }
+
+      D.w
+        .filter((o) => !o.en.includes("Coat Bari"))
+        .forEach((o) =>
+          label(
+            info(o)[0],
+            o.c[0],
+            o.c[1],
+            o.s * (o.t === "mosque" ? 1.35 : 1.1) + 9,
+            o.t,
+          ),
+        );
       [
         ["তুরাগ নদী", 90.3369, 23.7866, 6, "water"],
         ["গাবতলী ল্যান্ডিং স্টেশন", 90.33654, 23.78455, 12, "water"],
         ["মেলারটেক ঘাট", 90.33782, 23.78848, 10, "water"],
         ["আমিনবাজার ব্রিজ", 90.3355, 23.784, 30, "water"],
         ["বাগবাড়ি", 90.34218, 23.7842, 22, "place"],
-        ["কোটবাড়ী", 90.33931, 23.78474, 22, "place"],
         ["বড় বাজার", 90.34028, 23.78708, 22, "place"],
         ["বড় বাজার ইকোপার্ক", 90.33902, 23.78701, 14, "place"],
         ["গাবতলী গরুর হাট", 90.33751, 23.78204, 14, "place"],
@@ -178,11 +205,14 @@
               coaching: 19,
               pharmacy: 15,
               butcher: 12,
+              kabab: 12,
+              saloon: 12,
+              tong: 10,
               university: 34,
               mall: 28,
               gate: 22,
               field: 10,
-            }[o.k],
+            }[o.k] || 14,
             /mall|gate|field/.test(o.k) ? "khalek" : "shop",
           ),
         );
@@ -313,16 +343,17 @@
         labels.forEach((l) => l.b.classList.remove("open"));
         down = [e.clientX, e.clientY];
         goal = null;
+        followDuo = false;
         $("help").style.opacity = 0;
         if (small() && $("panel").classList.contains("open")) openPanel(false);
       });
       el.addEventListener("pointerup", (e) => {
-        if (
-          !placing ||
-          !down ||
-          Math.hypot(e.clientX - down[0], e.clientY - down[1]) > 8
-        )
+        if (!down || Math.hypot(e.clientX - down[0], e.clientY - down[1]) > 8)
           return;
+        if (!placing) {
+          if (typeof duo !== "undefined" && hit(e, duo.hit)) fly(duoLabel);
+          return;
+        }
         const h = hit(e, ground);
         if (!h) return;
         const entry = [placing, h.point.x, h.point.z];

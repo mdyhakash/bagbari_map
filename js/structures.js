@@ -413,8 +413,65 @@
           new T.MeshBasicMaterial({ map: t }),
         );
       }
+      function mPerson() {
+        const b = Bag();
+        b.add(cy(0.34, 0.52, 1.5, 7), 0xffffff, 0, 1.9, 0)
+          .add(sp(0.36, 8), 0xa8744f, 0, 3, 0)
+          .add(sp(0.3, 6), 0x2a211c, 0, 3.18, -0.06);
+        return b.geo();
+      }
+      function barberPoleTex() {
+        const c = document.createElement("canvas");
+        c.width = c.height = 128;
+        const x = c.getContext("2d");
+        x.fillStyle = "#ffffff";
+        x.fillRect(0, 0, 128, 128);
+        const cols = ["#dc2626", "#ffffff", "#1d4ed8", "#ffffff"];
+        for (let i = -4; i < 8; i++) {
+          x.fillStyle = cols[((i % 4) + 4) % 4];
+          x.beginPath();
+          x.moveTo(0, i * 32);
+          x.lineTo(128, i * 32 + 64);
+          x.lineTo(128, i * 32 + 96);
+          x.lineTo(0, i * 32 + 32);
+          x.closePath();
+          x.fill();
+        }
+        const t = new T.CanvasTexture(c);
+        t.wrapS = t.wrapT = T.RepeatWrapping;
+        return t;
+      }
+      const barberTex = barberPoleTex();
+      function patronMesh(sh, pa = 0x2e3340, sk = 0xb57c52, plate = false, cap = false) {
+        const pb = Bag();
+        pb.add(cy(0.34, 0.48, 1.52, 8), sh, 0, 1.95, 0)
+          .add(sp(0.36, 8), sk, 0, 3.05, 0)
+          .add(sp(0.31, 7), 0x221a15, 0, 3.22, -0.06);
+        for (const s of [-1, 1]) {
+          pb.add(bx(0.22, 1.28, 0.24), pa, s * 0.2, 0.64, 0);
+          pb.add(
+            bx(0.15, 1.05, 0.17),
+            sh,
+            s * 0.48,
+            2.15,
+            plate && s === 1 ? 0.22 : 0,
+            0,
+            plate && s === 1 ? -0.65 : 0,
+            s * 0.1,
+          );
+        }
+        if (cap) pb.add(cy(0.31, 0.35, 0.24, 8), 0xf8fafc, 0, 3.45, 0);
+        if (plate) {
+          pb.add(cy(0.32, 0.26, 0.08, 10), 0xf8fafc, 0.36, 1.95, 0.52)
+            .add(sp(0.16, 6), 0x9a3412, 0.36, 2.04, 0.52);
+        }
+        return new T.Mesh(pb.geo(), holyMat);
+      }
       const players = [],
-        barrierArms = [];
+        barrierArms = [],
+        kababShops = [],
+        barberPoles = [],
+        tongStalls = [];
       function build(o) {
         const b = Bag(),
           grp = new T.Group(),
@@ -875,7 +932,312 @@
           ])
             b.add(bx(w, h, 0.5), 0x1fae5a, 0, 10.2, H * 0.2);
           man(1.5, H * 0.5 + 0.4, 0x7a4f8e);
-        } else {
+        } else if (o.k === "kabab") {
+          /* ---------- বাগবাড়ি কাবাব (opens at 7 PM with a lively crowd) ---------- */
+          solid(bx(W, 6.4, H * 0.58), 0xf5dfc4, 0, 3.2, -H * 0.18);
+          solid(bx(W + 0.5, 0.7, H * 0.64), 0x7f1d1d, 0, 6.55, -H * 0.18);
+          b.add(bx(W + 0.7, 0.24, H * 0.66), 0xd99b26, 0, 6.95, -H * 0.18);
+          b.add(bx(W - 1.4, 4.2, 0.25), 0x2b1710, 0, 2.2, H * 0.11);
+          /* striped awning canopy */
+          const stripes = 7,
+            sw = (W + 0.8) / stripes;
+          for (let i = 0; i < stripes; i++) {
+            b.add(
+              bx(sw + 0.04, 0.22, H * 0.38),
+              i % 2 === 0 ? 0x991b1b : 0xf59e0b,
+              (i - (stripes - 1) / 2) * sw,
+              4.85,
+              H * 0.27,
+              0,
+              0.14,
+            );
+          }
+          for (const s of [-1, 1])
+            b.add(cy(0.16, 0.18, 4.7, 6), 0x4a3525, s * (W * 0.47), 2.35, H * 0.43);
+          /* brick kabab charcoal grill & clay tandoor */
+          solid(bx(4.4, 1.35, 1.35), 0x9a3412, -1.5, 0.68, H * 0.26);
+          b.add(bx(4.5, 0.14, 1.45), 0x475569, -1.5, 1.4, H * 0.26);
+          solid(cy(0.82, 1.02, 1.5, 12), 0xb45309, 2.6, 0.75, H * 0.26);
+          b.add(cy(0.55, 0.55, 0.16, 10), 0x1c1917, 2.6, 1.52, H * 0.26);
+          /* standing street-food tables out front */
+          for (const tx of [-3.5, 3.4]) {
+            b.add(cy(0.1, 0.14, 1.9, 6), 0x334155, tx, 0.95, H * 0.57)
+              .add(cy(0.72, 0.72, 0.12, 12), 0xd97706, tx, 1.92, H * 0.57);
+          }
+          board(o.n, W + 0.2, 2.3, 0, 8.2, H * 0.12, "#7f1d1d", "#fde68a");
+          board(
+            "শিক কাবাব · চাপ · গরম নান (সন্ধ্যা ৭টা থেকে)",
+            W - 0.6,
+            1.1,
+            0,
+            5.45,
+            H * 0.36,
+            "#f59e0b",
+            "#271008",
+          );
+
+          /* dynamic open state (7 PM+) */
+          const openGrp = new T.Group();
+          const emberMat = new T.MeshBasicMaterial({ color: 0xff4500 });
+          const embers = new T.Mesh(bx(3.9, 0.14, 0.95), emberMat);
+          embers.position.set(-1.5, 1.48, H * 0.26);
+          const tandoorGlow = new T.Mesh(cy(0.46, 0.46, 0.18, 10), emberMat);
+          tandoorGlow.position.set(2.6, 1.54, H * 0.26);
+          const backGlow = new T.Mesh(
+            bx(W - 1.8, 3.8, 0.12),
+            new T.MeshBasicMaterial({ color: 0xffb347 }),
+          );
+          backGlow.position.set(0, 2.2, H * 0.12);
+          openGrp.add(embers, tandoorGlow, backGlow);
+
+          /* skewers with kababs + naan stack + glowing bulbs */
+          const foodBag = Bag();
+          for (let i = 0; i < 8; i++) {
+            const sx = -3.1 + i * 0.46;
+            foodBag.add(bx(0.06, 0.06, 1.25), 0xcbd5e1, sx, 1.62, H * 0.26);
+            for (let k = -1; k <= 1; k++)
+              foodBag.add(sp(0.16, 6), 0x6b210b, sx, 1.63, H * 0.26 + k * 0.3);
+          }
+          for (let k = 0; k < 5; k++)
+            foodBag.add(cy(0.38, 0.4, 0.08, 9), 0xfbbf24, 3.45, 1.52 + k * 0.09, H * 0.26);
+          openGrp.add(new T.Mesh(foodBag.geo(), holyMat));
+
+          const bulbMat = new T.MeshBasicMaterial({ color: 0xffe082 });
+          for (const bx0 of [-3.2, 0, 3.2]) {
+            const bulb = new T.Mesh(sp(0.24, 8), bulbMat);
+            bulb.position.set(bx0, 4.45, H * 0.38);
+            openGrp.add(bulb);
+          }
+
+          /* 2 kabab chefs behind grill & tandoor */
+          const chef1 = patronMesh(0x991b1b, 0xf8fafc, 0xa8744f, false, true);
+          chef1.position.set(-1.5, 0, H * 0.15);
+          const chef2 = patronMesh(0xd97706, 0x334155, 0xc58a5f, false, true);
+          chef2.position.set(2.4, 0, H * 0.14);
+          openGrp.add(chef1, chef2);
+
+          /* bustling crowd of 18 customers around counter & tables */
+          const crowdCols = [
+            0x1d4ed8, 0xf8fafc, 0x047857, 0xb91c1c, 0x7c3aed, 0xd97706,
+            0x0f766e, 0xe11d48, 0x334155, 0xfef08a,
+          ];
+          const spots = [
+            [-4.3, H * 0.48, 0.5, true],
+            [-3.5, H * 0.71, 3.0, true],
+            [-2.6, H * 0.56, -1.2, true],
+            [-1.9, H * 0.44, 3.1, false],
+            [-0.9, H * 0.46, 2.9, false],
+            [0.0, H * 0.45, 3.14, false],
+            [0.9, H * 0.48, -2.8, true],
+            [1.8, H * 0.44, 3.0, false],
+            [2.6, H * 0.46, -3.0, false],
+            [4.2, H * 0.52, -0.8, true],
+            [3.4, H * 0.72, 3.1, true],
+            [2.5, H * 0.62, 1.2, true],
+            [-1.4, H * 0.64, 2.7, true],
+            [-0.3, H * 0.66, -2.6, true],
+            [0.8, H * 0.67, 2.5, false],
+            [-2.8, H * 0.39, 2.6, false],
+            [1.3, H * 0.58, -2.1, true],
+            [-4.0, H * 0.64, 1.9, false],
+          ];
+          const crowd = spots.map(([cx, cz, ry, hasPlate], idx) => {
+            const pm = patronMesh(
+              crowdCols[idx % crowdCols.length],
+              pick([0x1e293b, 0x334155, 0x422006]),
+              pick([0xa8744f, 0xc58a5f, 0x8d5a3b]),
+              hasPlate,
+              idx % 5 === 0,
+            );
+            pm.position.set(cx, 0, cz);
+            pm.rotation.y = ry;
+            openGrp.add(pm);
+            return { m: pm, baseY: 0, ry, ph: idx * 0.9 };
+          });
+
+          /* grill smoke puffs */
+          const smokeMat = new T.MeshLambertMaterial({
+            color: 0xf5efe6,
+            transparent: true,
+            opacity: 0.42,
+          });
+          const smoke = [];
+          for (let i = 0; i < 8; i++) {
+            const sm = new T.Mesh(sp(0.36 + (i % 3) * 0.12, 7), smokeMat);
+            const ox = i < 6 ? -2.7 + i * 0.48 : 2.6;
+            sm.position.set(ox, 1.8 + (i % 4) * 0.7, H * 0.26);
+            openGrp.add(sm);
+            smoke.push({ m: sm, ox, oz: H * 0.26, ph: i * 0.8 });
+          }
+          grp.add(openGrp);
+
+          /* closed rolling shutter state (before 7 PM) */
+          const closedGrp = new T.Group();
+          const shBag = Bag();
+          shBag.add(bx(W - 1.3, 4.1, 0.28), 0x94a3b8, 0, 2.15, H * 0.13);
+          for (let y = 0.45; y < 4.1; y += 0.42)
+            shBag.add(bx(W - 1.25, 0.07, 0.32), 0x64748b, 0, y, H * 0.13);
+          closedGrp.add(new T.Mesh(shBag.geo(), holyMat));
+          const closedSign = sign(
+            "বন্ধ · সন্ধ্যা ৭টায় খুলবে",
+            4.8,
+            0.95,
+            "#334155",
+            "#f8fafc",
+          );
+          closedSign.position.set(0, 2.4, H * 0.16);
+          closedGrp.add(closedSign);
+          grp.add(closedGrp);
+
+          kababShops.push({ openGrp, closedGrp, emberMat, crowd, smoke, chef1 });
+        } else if (o.k === "saloon") {
+          /* ---------- Decent Hair Saloon ---------- */
+          solid(bx(W, 6.8, H * 0.66), 0xf0f7fb, 0, 3.4, -H * 0.14);
+          solid(bx(W + 0.5, 0.75, H * 0.72), 0x0f2942, 0, 6.95, -H * 0.14);
+          b.add(bx(W + 0.7, 0.24, H * 0.74), 0x0ea5e9, 0, 7.42, -H * 0.14);
+          solid(bx(W + 0.4, 0.35, 1.8), 0x0284c7, 0, 4.65, H * 0.27);
+          /* tiled front step */
+          solid(bx(W - 0.6, 0.26, 1.5), 0xcbd5e1, 0, 0.13, H * 0.26);
+          /* interior backdrop + bright mirrors + barber chairs visible from front */
+          b.add(bx(W - 1.4, 4.1, 0.18), 0xdbeafe, 0, 2.25, H * 0.12);
+          for (const mx of [-2.2, 1.2]) {
+            /* framed saloon mirror */
+            b.add(bx(1.8, 2.2, 0.12), 0x1e293b, mx, 2.75, H * 0.14)
+              .add(bx(1.56, 1.96, 0.15), 0xe0f2fe, mx, 2.75, H * 0.15)
+              .add(bx(1.9, 0.16, 0.45), 0x475569, mx, 1.55, H * 0.2);
+            /* red barber chair + seated customer + barber */
+            b.add(cy(0.35, 0.42, 0.55, 8), 0x94a3b8, mx, 0.55, H * 0.23)
+              .add(bx(0.95, 0.22, 0.9), 0xdc2626, mx, 0.95, H * 0.23)
+              .add(bx(0.92, 1.1, 0.18), 0xdc2626, mx, 1.55, H * 0.19)
+              .add(cy(0.42, 0.55, 1.15, 7), 0x38bdf8, mx, 1.65, H * 0.25)
+              .add(sp(0.33, 8), 0xb57c52, mx, 2.52, H * 0.25)
+              .add(sp(0.29, 7), 0x1c1917, mx, 2.68, H * 0.22);
+            man(mx + 0.55, H * 0.21, 0xffffff);
+          }
+          /* glass storefront frames & open doorway on left */
+          b.add(bx(0.2, 4.2, 0.24), 0x0f2942, -W / 2 + 0.7, 2.25, H * 0.2)
+            .add(bx(0.2, 4.2, 0.24), 0x0f2942, -1.0, 2.25, H * 0.2)
+            .add(bx(0.2, 4.2, 0.24), 0x0f2942, W / 2 - 0.7, 2.25, H * 0.2)
+            .add(bx(W - 1.4, 0.22, 0.26), 0x0f2942, 0, 4.3, H * 0.2);
+          /* waiting bench & customer outside */
+          solid(bx(2.4, 0.45, 0.75), 0x334155, 2.4, 0.48, H * 0.36);
+          man(-2.9, H * 0.36, 0x0284c7);
+
+          /* classic rotating red-white-blue barber pole */
+          b.add(cy(0.3, 0.3, 0.22, 12), 0xe2e8f0, W / 2 - 0.35, 3.98, H * 0.27)
+            .add(cy(0.3, 0.3, 0.22, 12), 0xe2e8f0, W / 2 - 0.35, 2.32, H * 0.27)
+            .add(sp(0.24, 10), 0xf8fafc, W / 2 - 0.35, 4.18, H * 0.27);
+          const pole = new T.Mesh(
+            cy(0.24, 0.24, 1.46, 16),
+            new T.MeshBasicMaterial({ map: barberTex }),
+          );
+          pole.position.set(W / 2 - 0.35, 3.15, H * 0.27);
+          grp.add(pole);
+          barberPoles.push(pole);
+
+          board(o.n, W + 0.2, 2.2, 0, 8.3, H * 0.18, "#0f2942", "#ffffff");
+          board(
+            "হেয়ার কাট ও জেন্টস পার্লার",
+            W - 0.8,
+            1.1,
+            0,
+            5.35,
+            H * 0.3,
+            "#0284c7",
+            "#f0f9ff",
+          );
+        } else if (o.k === "tong") {
+          /* ---------- সাইদুল বিটিশ (চায়ের টং) ---------- */
+          /* brick/earth plinth & rustic timber stall */
+          solid(bx(W - 0.8, 0.32, H * 0.56), 0x9c8265, 0, 0.16, -H * 0.12);
+          solid(bx(W - 1.2, 3.6, 0.25), 0x6b4423, 0, 1.96, -H * 0.36);
+          for (const s of [-1, 1]) {
+            solid(bx(0.24, 3.6, H * 0.48), 0x7c5333, s * (W / 2 - 0.7), 1.96, -H * 0.14);
+            /* bamboo front & back posts */
+            b.add(cy(0.13, 0.15, 4.3, 6), 0xa17c4b, s * (W / 2 - 0.45), 2.15, H * 0.22)
+              .add(cy(0.12, 0.14, 4.5, 6), 0xa17c4b, s * (W / 2 - 0.35), 2.1, H * 0.48);
+          }
+          /* wooden tea counter with aluminum top */
+          solid(bx(W - 1.2, 1.35, 1.2), 0x85522c, 0, 0.98, H * 0.12);
+          b.add(bx(W - 1.1, 0.1, 1.3), 0xcbd5e1, 0, 1.7, H * 0.12);
+          /* pitched corrugated tin roof + blue tarpaulin front shade */
+          solid(bx(W + 0.4, 0.16, H * 0.68), 0x7b8794, 0, 4.15, -H * 0.08, 0);
+          for (let x = -W / 2; x <= W / 2; x += 0.65)
+            b.add(bx(0.1, 0.08, H * 0.69), 0x52606d, x, 4.26, -H * 0.08);
+          b.add(bx(W + 0.3, 0.1, H * 0.32), 0x1d4ed8, 0, 3.98, H * 0.35, 0, 0.18);
+
+          /* stove, gleaming tea kettle, biscuit jars, condensed milk & hanging packets */
+          b.add(cy(0.45, 0.52, 0.45, 10), 0x7c2d12, -1.6, 1.95, H * 0.12)
+            .add(cy(0.38, 0.46, 0.62, 12), 0xd4d4d8, -1.6, 2.45, H * 0.12)
+            .add(dome(0.36), 0xa1a1aa, -1.6, 2.76, H * 0.12)
+            .add(cy(0.07, 0.11, 0.5, 6), 0xd4d4d8, -1.18, 2.55, H * 0.12, 0, 0, -0.8);
+          const stoveFlame = new T.Mesh(
+            cy(0.34, 0.34, 0.12, 8),
+            new T.MeshBasicMaterial({ color: 0xff5722 }),
+          );
+          stoveFlame.position.set(-1.6, 2.16, H * 0.12);
+          grp.add(stoveFlame);
+
+          /* glass biscuit boyams & milk tins */
+          for (let i = 0; i < 4; i++) {
+            const jx = -0.3 + i * 0.68;
+            b.add(cy(0.22, 0.22, 0.52, 8), 0xfde68a, jx, 2.0, H * 0.14)
+              .add(cy(0.17, 0.17, 0.1, 8), 0xdc2626, jx, 2.3, H * 0.14);
+          }
+          /* colourful hanging chips/biscuit packets */
+          const pktCols = [0xef4444, 0xf59e0b, 0x22c55e, 0x3b82f6, 0xa855f7];
+          for (const [px, col] of [
+            [-2.5, pktCols[0]],
+            [-2.1, pktCols[1]],
+            [2.1, pktCols[2]],
+            [2.5, pktCols[3]],
+          ]) {
+            for (let k = 0; k < 4; k++)
+              b.add(bx(0.34, 0.38, 0.08), pktCols[(k + (px > 0 ? 2 : 0)) % 5], px, 3.55 - k * 0.42, H * 0.21);
+          }
+          /* warm hanging tong light bulb */
+          const tongBulb = new T.Mesh(
+            sp(0.22, 8),
+            new T.MeshBasicMaterial({ color: 0xffd57e }),
+          );
+          tongBulb.position.set(0, 3.78, H * 0.24);
+          grp.add(tongBulb);
+
+          /* Saidul Mama behind counter + two side wooden adda benches + regular tea drinkers */
+          man(-0.8, -H * 0.05, 0xfef3c7);
+          for (const s of [-1, 1]) {
+            solid(bx(1.85, 0.42, 0.62), 0x7c5333, s * (W * 0.33), 0.42, H * 0.35);
+          }
+          man(-W * 0.36, H * 0.36, 0x0f766e);
+          man(W * 0.35, H * 0.36, 0x9333ea);
+
+          /* kettle steam puffs */
+          const steamMat = new T.MeshLambertMaterial({
+            color: 0xffffff,
+            transparent: true,
+            opacity: 0.45,
+          });
+          const steam = [];
+          for (let i = 0; i < 5; i++) {
+            const sm = new T.Mesh(sp(0.18 + i * 0.04, 6), steamMat);
+            sm.position.set(-1.1, 2.8 + i * 0.35, H * 0.12);
+            grp.add(sm);
+            steam.push({ m: sm, ox: -1.1, oz: H * 0.12, ph: i * 1.1 });
+          }
+          tongStalls.push({ steam, stoveFlame });
+
+          board(o.n, W - 0.4, 1.9, 0, 5.85, H * 0.16, "#143d2b", "#fde68a");
+          board(
+            "চায়ের দোকান · স্পেশাল চা ও আড্ডা",
+            W - 0.8,
+            0.95,
+            0,
+            4.55,
+            H * 0.22,
+            "#92400e",
+            "#fffbeb",
+          );
+        } else if (o.k === "coaching") {
           const h = wing(W, H * 0.72, 3, 0, -H * 0.12, 0xe7ecf6, 0x37508f);
           board(o.n, W - 0.5, 2.6, 0, h + 2.6, H * 0.2, "#1f3a7a", "#ffffff");
           board(

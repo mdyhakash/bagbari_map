@@ -63,6 +63,10 @@
       let night = false,
         mix = 0,
         manualMode = false;
+      function getMapHour() {
+        const now = new Date();
+        return now.getHours() + now.getMinutes() / 60;
+      }
       const PHASES = {
         sokal: {
           label: "সকাল",
@@ -163,6 +167,7 @@
           [winMat[0].color, p.win0],
           [winMat[1].color, p.win1],
           [holyMat.emissive, p.holyE],
+          [heroMat.emissive, p.night ? 0x3b2f1e : 0x100c05],
         ].map(([c, hex]) => [c, new T.Color(hex)]);
         p.sunVec = new T.Vector3(...p.sunPos);
       }

@@ -171,7 +171,7 @@
       const ctl = new T.OrbitControls(cam, R.domElement);
       ctl.enableDamping = true;
       ctl.maxPolarAngle = 1.36;
-      ctl.minDistance = 50;
+      ctl.minDistance = 20;
       ctl.maxDistance = 1700;
       const far = Math.min(1.3, Math.max(1, 1.1 / cam.aspect));
       ctl.target.set(-215, 0, -5);
